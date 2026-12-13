@@ -19,7 +19,7 @@ console = Console()
 
 
 @click.command(context_settings={"help_option_names": ["-h", "--help"]})
-@click.version_option(version="1.1.0", prog_name="ugpdf")
+@click.version_option(version="1.1.1", prog_name="ugpdf")
 @click.argument("query", nargs=-1, required=True)
 @click.option(
     "-o", "--output",
@@ -113,7 +113,7 @@ async def _run(
             sys.exit(1)
         selected = results[pick - 1]
     else:
-        selected = pick_best(results)
+        selected = pick_best(results, search_query)
         if selected is None:
             console.print("[bold red]✗[/] No suitable (non-official) version found.")
             sys.exit(1)
