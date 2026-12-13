@@ -1,6 +1,6 @@
 [project]
 name = "ugpdf"
-version = "1.0.0"
+version = "1.1.0"
 description = "Download Ultimate Guitar tabs as clean, print-ready PDFs from the command line."
 requires-python = ">=3.10"
 readme = "README.md"

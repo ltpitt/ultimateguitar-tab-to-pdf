@@ -18,6 +18,7 @@ $ ugpdf teen spirit nirvana
 
 - **Smart selection** — Automatically picks the highest-voted community version (skips pay-to-view official tabs)
 - **Clean output** — Generates print-formatted PDFs with chord diagrams, strumming patterns, and lyrics
+- **Plain text mode** — `--format text` saves the tab as a `.txt` file with the original chord alignment
 - **Simple UX** — One command, no accounts, no fuss
 - **Browse mode** — Use `--list` to see all available versions and `--pick` to choose
 
@@ -48,6 +49,9 @@ ugpdf "hotel california" -o hotel.pdf
 # Filter by type (Chords, Tab, Guitar Pro, Bass)
 ugpdf wonderwall oasis --type Chords
 
+# Save as plain text instead of PDF (faster, keeps chord alignment)
+ugpdf wonderwall oasis --format text
+
 # Browse all available versions
 ugpdf "stairway to heaven" --list
 
@@ -59,7 +63,8 @@ ugpdf "stairway to heaven" --list --pick 2
 
 | Flag | Description |
 |------|-------------|
-| `-o`, `--output PATH` | Output PDF file path (auto-generated if omitted) |
+| `-o`, `--output PATH` | Output file path (auto-generated if omitted) |
+| `-f`, `--format FORMAT` | Output format: `pdf` (default) or `text` |
 | `-t`, `--type TYPE` | Filter by tab type: Chords, Tab, Guitar Pro, Bass |
 | `--list` | Show all available versions in a table |
 | `--pick N` | Select version N from the list |
@@ -71,8 +76,9 @@ ugpdf "stairway to heaven" --list --pick 2
 1. Searches Ultimate Guitar for your query
 2. Picks the best community version (most votes, highest rating, non-official)
 3. Opens the tab page in a headless browser
-4. Clicks "Download PDF" to trigger the print-formatted view
-5. Saves the result as a clean A4 PDF
+4. For PDF: clicks "Download PDF" to trigger the print-formatted view and
+   saves it as a clean A4 PDF. For text: reads the tab straight from the
+   page's data store and saves it as plain text.
 
 ## License
 

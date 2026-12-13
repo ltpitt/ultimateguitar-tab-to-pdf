@@ -10,21 +10,29 @@ import click
 from rich.console import Console
 from rich.table import Table
 
-from .pdf import generate_pdf
+from .pdf import _slugify, generate_pdf
 from .search import TabResult, search
 from .select import pick_best
+from .text import fetch_text
 
 console = Console()
 
 
 @click.command(context_settings={"help_option_names": ["-h", "--help"]})
-@click.version_option(version="1.0.0", prog_name="ugpdf")
+@click.version_option(version="1.1.0", prog_name="ugpdf")
 @click.argument("query", nargs=-1, required=True)
 @click.option(
     "-o", "--output",
     type=click.Path(),
     default=None,
-    help="Output PDF file path. Auto-generated from artist/title if omitted.",
+    help="Output file path. Auto-generated from artist/title if omitted.",
+)
+@click.option(
+    "-f", "--format",
+    "output_format",
+    type=click.Choice(["pdf", "text"], case_sensitive=False),
+    default="pdf",
+    help="Output format: a print-ready PDF (default) or plain text.",
 )
 @click.option(
     "-t", "--type",
@@ -48,30 +56,34 @@ console = Console()
 def main(
     query: tuple[str, ...],
     output: str | None,
+    output_format: str,
     tab_type: str | None,
     list_versions: bool,
     pick: int | None,
 ) -> None:
-    """Download Ultimate Guitar tabs as clean PDF files.
+    """Download Ultimate Guitar tabs as clean PDF or plain text files.
 
     Searches Ultimate Guitar, auto-selects the best community version
-    (highest votes, non-official), and saves it as a print-ready PDF.
+    (highest votes, non-official), and saves it as a print-ready PDF
+    or a plain text file.
 
     \b
     Examples:
         ugpdf teen spirit nirvana
         ugpdf "hotel california" --type Chords
         ugpdf wonderwall oasis -o wonderwall.pdf
+        ugpdf wonderwall oasis --format text
         ugpdf "stairway to heaven" --list
         ugpdf "stairway to heaven" --list --pick 2
     """
     search_query = " ".join(query)
-    asyncio.run(_run(search_query, output, tab_type, list_versions, pick))
+    asyncio.run(_run(search_query, output, output_format.lower(), tab_type, list_versions, pick))
 
 
 async def _run(
     search_query: str,
     output: str | None,
+    output_format: str,
     tab_type: str | None,
     list_versions: bool,
     pick: int | None,
@@ -119,7 +131,20 @@ async def _run(
     )
     console.print(f"  [dim]URL:[/] {selected.url}")
 
-    # --- Step 3: Generate PDF ---
+    # --- Step 3: Fetch text or generate PDF ---
+    if output_format == "text":
+        console.print("\n[bold blue]📄 Fetching text...[/]")
+        try:
+            text = await fetch_text(selected.url)
+        except Exception as e:
+            console.print(f"[bold red]✗[/] Text fetch failed: {e}")
+            sys.exit(1)
+        slug = _slugify(f"{selected.artist} {selected.title}") or "tab"
+        result_path = Path(output) if output else Path.cwd() / f"{slug}.txt"
+        result_path.write_text(text, encoding="utf-8")
+        console.print(f"[bold green]✅ Saved:[/] {result_path}\n")
+        return
+
     console.print("\n[bold blue]🖨️  Generating PDF...[/]")
 
     output_path = Path(output) if output else None
